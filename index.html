@@ -111,9 +111,10 @@ const flowerData=[
 ["スイートピー","一年草"],
 ["ヤグルマギク","一年草"],
 ["ヒナゲシ","一年草"],
+["ワスレナグサ","一年草"],
 ["プリムラ・マラコイデス","一年草"],
 ["プリムラ・オブコニカ","一年草"],
-
+["スターチス類","一年草"],
 ["カンパニュラ","二年草"],
 ["ジギタリス","二年草"],
 ["ツキミソウ","二年草"],
@@ -332,7 +333,7 @@ const data=getCurrentData();
 const mistakes=
 Object.keys(stats.mistakes);
 
-if(mistakes.length>0 && Math.random()<0.5){
+if(mistakes.length>0 && Math.random()<0.1){
 
 const target=
 mistakes[Math.floor(Math.random()*mistakes.length)];
