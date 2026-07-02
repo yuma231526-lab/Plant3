@@ -1,0 +1,585 @@
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>花き試験対策クイズ</title>
+
+<style>
+body{
+font-family:sans-serif;
+background:#f5f5f5;
+margin:0;
+padding:15px;
+}
+
+.container{
+max-width:600px;
+margin:auto;
+background:#fff;
+padding:20px;
+border-radius:15px;
+box-shadow:0 0 10px rgba(0,0,0,0.15);
+}
+
+h1{
+text-align:center;
+font-size:24px;
+}
+
+select,button{
+width:100%;
+padding:12px;
+font-size:16px;
+margin:5px 0;
+border:none;
+border-radius:8px;
+}
+
+.choice{background:#eee;}
+.choice.selected{background:#90caf9;}
+
+.answerBtn{
+background:#4CAF50;
+color:white;
+}
+
+.nextBtn{
+background:#2196F3;
+color:white;
+}
+
+.resetBtn{
+background:#f44336;
+color:white;
+}
+
+.result{
+margin-top:15px;
+font-weight:bold;
+}
+
+.stats{
+margin-top:15px;
+font-size:14px;
+color:#555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>花き試験対策クイズ</h1>
+
+<select id="mode">
+<option value="flower">花き分類</option>
+<option value="daylength">日長植物</option>
+<option value="germination">発芽特性</option>
+<option value="all">全範囲</option>
+</select>
+
+<h2 id="question"></h2>
+
+<div id="choices"></div>
+
+<button class="answerBtn" onclick="checkAnswer()">回答</button>
+
+<div id="result" class="result"></div>
+
+<button class="nextBtn" onclick="nextQuestion()">次の問題</button>
+
+<button class="resetBtn" onclick="resetStats()">
+成績リセット
+</button>
+
+<div id="stats" class="stats"></div>
+
+</div>
+
+<script>
+
+const flowerData=[
+
+["コスモス","一年草"],
+["アサガオ","一年草"],
+["ヒマワリ","一年草"],
+["マリーゴールド","一年草"],
+["ホウセンカ","一年草"],
+
+["カスミソウ","一年草"],
+["スイートピー","一年草"],
+["ヤグルマギク","一年草"],
+["ヒナゲシ","一年草"],
+["プリムラ・マラコイデス","一年草"],
+["プリムラ・オブコニカ","一年草"],
+
+["カンパニュラ","二年草"],
+["ジギタリス","二年草"],
+["ツキミソウ","二年草"],
+
+["キク","宿根草"],
+["カーネーション","宿根草"],
+["シュッコンカスミソウ","宿根草"],
+["アキレア","宿根草"],
+["オダマキ","宿根草"],
+["セキチク","宿根草"],
+["プリムラ・ポリアンサ","宿根草"],
+
+["チューリップ","球根類"],
+["ユリ","球根類"],
+["スイセン","球根類"],
+["ヒヤシンス","球根類"],
+["アマリリス","球根類"],
+["グラジオラス","球根類"],
+["フリージア","球根類"],
+["クロッカス","球根類"],
+["イキシア","球根類"],
+["バビアナ","球根類"],
+["シクラメン","球根類"],
+["球根ベゴニア","球根類"],
+["アネモネ","球根類"],
+["カラー","球根類"],
+["カラジウム","球根類"],
+["カンナ","球根類"],
+["ショウガ","球根類"],
+["スイレン","球根類"],
+["ハス","球根類"],
+["ダリア","球根類"],
+["ラナンキュラス","球根類"],
+
+["バラ","花木"],
+["アザレア","花木"],
+["ツツジ","花木"],
+["サザンカ","花木"],
+["アジサイ","花木"],
+["フクシア","花木"],
+["センリョウ","花木"],
+
+["シンビジウム","ラン類"],
+["カトレア","ラン類"],
+["ファレノプシス","ラン類"],
+["デンドロビウム","ラン類"],
+["バンダ","ラン類"],
+["ミルトニア","ラン類"],
+["パフィオペディラム","ラン類"],
+["エビネ","ラン類"],
+["シュンラン","ラン類"],
+["カランセ","ラン類"],
+["アツモリソウ","ラン類"],
+
+["カランコエ","多肉植物・サボテン類"],
+["アロエ","多肉植物・サボテン類"],
+["セネシオ","多肉植物・サボテン類"],
+["シャコバサボテン","多肉植物・サボテン類"],
+["マツバボタン","多肉植物・サボテン類"],
+["ウチワサボテン","多肉植物・サボテン類"],
+["ハシラサボテン","多肉植物・サボテン類"],
+
+["シダ類","観葉植物"],
+["ディフェンバキア","観葉植物"],
+["エピプレナム","観葉植物"],
+["ゴム類","観葉植物"],
+["ヤシ類","観葉植物"],
+["ドラセナ類","観葉植物"],
+["クロトン","観葉植物"],
+["シェフレラ","観葉植物"],
+
+["ストレプトカーパス","温室植物"],
+["セントポーリア","温室植物"],
+["ペラルゴニウム","温室植物"],
+["グロキシニア","温室植物"],
+["ハエマンサス","温室植物"],
+["ポインセチア","温室植物"],
+["ブーゲンビレア","温室植物"],
+["アブチロン","温室植物"]
+
+];
+
+const dayData=[
+
+["シネラリア","長日植物"],
+["アナナス","長日植物"],
+["フランスギク","長日植物"],
+["マーガレット","長日植物"],
+["ルドベキア","長日植物"],
+["ペチュニア","長日植物"],
+["カーネーション","長日植物"],
+["キンギョソウ","長日植物"],
+["シュッコンカスミソウ","長日植物"],
+["ストック","長日植物"],
+["デルフィニウム","長日植物"],
+["プリムラ・オブコニカ","長日植物"],
+["ミヤコワスレ","長日植物"],
+["リアトリス","長日植物"],
+["ロベリア","長日植物"],
+
+["キク","短日植物"],
+["アサガオ","短日植物"],
+["カランコエ","短日植物"],
+["ホウセンカ","短日植物"],
+["ケイトウ","短日植物"],
+["コスモス","短日植物"],
+["サルビア","短日植物"],
+["ジニア","短日植物"],
+["シャコバサボテン","短日植物"],
+["トレニア","短日植物"],
+["プリムラ・マラコイデス","短日植物"],
+["マリーゴールド","短日植物"],
+["ユーストマ","短日植物"],
+
+["バラ","中性植物"],
+["チューリップ","中性植物"],
+["スイセン","中性植物"]
+
+]; 
+const germinationData=[
+
+["ペチュニア","明発芽"],
+["プリムラ","明発芽"],
+["トルコギキョウ","明発芽"],
+["サルビア","明発芽"],
+["インパチェンス","明発芽"],
+["カランコエ","明発芽"],
+["ヨリウス","明発芽"],
+["ロベリア","明発芽"],
+
+["ジニア","暗発芽"],
+["ケイトウ","暗発芽"],
+["シクラメン","暗発芽"],
+["ニチニチソウ","暗発芽"],
+["ヒナゲシ","暗発芽"],
+["ニゲラ","暗発芽"],
+["デルフィニウム","暗発芽"]
+
+];
+
+const flowerCategories=[
+"一年草",
+"二年草",
+"宿根草",
+"球根類",
+"花木",
+"ラン類",
+"多肉植物・サボテン類",
+"観葉植物",
+"温室植物"
+];
+
+const dayCategories=[
+"長日植物",
+"短日植物",
+"中性植物"
+];
+
+const germinationCategories=[
+"明発芽",
+"暗発芽"
+];
+
+let selected=null;
+let currentQuestion;
+
+let sessionCount=0;
+let sessionCorrect=0;
+let sessionWrong=[];
+
+let stats=
+JSON.parse(localStorage.getItem("flowerQuizStats"))||{
+correct:0,
+total:0,
+mistakes:{}
+};
+
+function shuffle(arr){
+return arr.sort(()=>Math.random()-0.5);
+}
+
+function getCurrentData(){
+
+const mode=
+document.getElementById("mode").value;
+
+if(mode==="flower") return flowerData;
+if(mode==="daylength") return dayData;
+if(mode==="germination") return germinationData;
+
+return [
+...flowerData,
+...dayData,
+...germinationData
+];
+
+}
+
+function getCategories(){
+
+const mode=
+document.getElementById("mode").value;
+
+if(mode==="flower") return flowerCategories;
+if(mode==="daylength") return dayCategories;
+if(mode==="germination") return germinationCategories;
+
+return [];
+
+}
+
+function loadQuestion(){
+
+const data=getCurrentData();
+
+const mistakes=
+Object.keys(stats.mistakes);
+
+if(mistakes.length>0 && Math.random()<0.5){
+
+const target=
+mistakes[Math.floor(Math.random()*mistakes.length)];
+
+const found=
+data.find(x=>x[0]===target);
+
+currentQuestion=
+found || data[Math.floor(Math.random()*data.length)];
+
+}else{
+
+currentQuestion=
+data[Math.floor(Math.random()*data.length)];
+
+}
+
+selected=null;
+
+document.getElementById("result").innerHTML="";
+
+document.getElementById("question").innerText=
+currentQuestion[0];
+
+const categories=
+getCategories();
+
+let options=[currentQuestion[1]];
+
+while(options.length<Math.min(4,categories.length)){
+
+let c=
+categories[Math.floor(Math.random()*categories.length)];
+
+if(!options.includes(c)){
+options.push(c);
+}
+
+}
+
+shuffle(options);
+
+const area=
+document.getElementById("choices");
+
+area.innerHTML="";
+
+options.forEach(op=>{
+
+let btn=
+document.createElement("button");
+
+btn.className="choice";
+btn.innerText=op;
+
+btn.onclick=()=>{
+
+document
+.querySelectorAll(".choice")
+.forEach(x=>x.classList.remove("selected"));
+
+btn.classList.add("selected");
+
+selected=op;
+
+};
+
+area.appendChild(btn);
+
+});
+
+updateStats();
+
+}
+
+function checkAnswer(){
+
+if(!selected)return;
+
+const correct=
+selected===currentQuestion[1];
+
+stats.total++;
+sessionCount++;
+
+if(correct){
+
+stats.correct++;
+sessionCorrect++;
+
+document.getElementById("result").innerHTML=
+"✅ 正解";
+
+localStorage.setItem(
+"flowerQuizStats",
+JSON.stringify(stats)
+);
+
+updateStats();
+
+setTimeout(()=>{
+nextQuestion();
+},500);
+
+}else{
+
+document.getElementById("result").innerHTML=
+"❌ 不正解<br>正解："+currentQuestion[1];
+
+sessionWrong.push(currentQuestion);
+
+stats.mistakes[currentQuestion[0]]=
+(stats.mistakes[currentQuestion[0]]||0)+1;
+
+localStorage.setItem(
+"flowerQuizStats",
+JSON.stringify(stats)
+);
+
+updateStats();
+
+}
+
+}
+
+function nextQuestion(){
+
+if(sessionCount>=10){
+
+showFeedback();
+return;
+
+}
+
+loadQuestion();
+
+}
+
+function showFeedback(){
+
+let html=
+"<h3>10問終了</h3>";
+
+html+="<p>"+sessionCorrect+"/10 正解</p>";
+
+if(sessionWrong.length){
+
+html+="<h4>間違えた問題</h4>";
+
+sessionWrong.forEach(x=>{
+
+html+=x[0]+" → "+x[1]+"<br>";
+
+});
+
+let rank={};
+
+sessionWrong.forEach(x=>{
+
+rank[x[1]]=
+(rank[x[1]]||0)+1;
+
+});
+
+html+="<h4>苦手ランキング</h4>";
+
+Object.entries(rank)
+.sort((a,b)=>b[1]-a[1])
+.forEach((r,i)=>{
+
+html+=
+(i+1)+"位 "+
+r[0]+" ("+
+r[1]+"回)<br>";
+
+});
+
+}else{
+
+html+="全問正解！";
+
+}
+
+document.getElementById("result").innerHTML=
+html;
+
+sessionCount=0;
+sessionCorrect=0;
+sessionWrong=[];
+
+}
+
+function updateStats(){
+
+let rate=
+stats.total===0
+?0
+:Math.round(stats.correct/stats.total*100);
+
+document.getElementById("stats").innerHTML=
+"総正答率："+rate+
+"%<br>累計："+
+stats.correct+
+"/"+
+stats.total;
+
+}
+
+function resetStats(){
+
+if(!confirm("成績をリセットしますか？")){
+return;
+}
+
+stats={
+correct:0,
+total:0,
+mistakes:{}
+};
+
+sessionCount=0;
+sessionCorrect=0;
+sessionWrong=[];
+
+localStorage.removeItem(
+"flowerQuizStats"
+);
+
+document.getElementById("result").innerHTML=
+"✅ 成績リセット完了";
+
+updateStats();
+
+loadQuestion();
+
+}
+
+document
+.getElementById("mode")
+.addEventListener(
+"change",
+loadQuestion
+);
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
